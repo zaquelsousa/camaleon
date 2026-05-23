@@ -22,11 +22,7 @@ def saveThemToJson(theme):
         json.dump(theme.toDict(), f, indent=4, ensure_ascii=False)
     print(f"Tema salvo em {filename}")
 
-def openThemeFromJson(theme):
-    with open(theme.title, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    
-    return Theme(data["title"], data["imagePath"])
+#TODO writes a func for updade data
 
 def applyWallpaper(theme):
     print(f"theme is now: {theme.title}")
@@ -49,7 +45,8 @@ def createTheme():
         print("theme create")
 
 
-def getCurrentWallpaper():
+
+def getAllThemeFiles():
     pasta = "."
     jsonFiles = []
 
@@ -62,22 +59,74 @@ def getCurrentWallpaper():
                 j = json.load(f)
                 jsonFiles.append(j)
             #print(j["title"])
-            if j["IsActive"]:
-                t = Theme(j["title"], j["imagePath"])
-                applyWallpaper(t)
+    return jsonFiles
+
+
+def getCurrentWallpaper(allThemes):
+    for file in allThemes:
+        if file["IsActive"]:
+            #print(file)
+            t = Theme(file["title"], file["imagePath"])
+            applyWallpaper(t)
+
 
 #theme = Theme("Night city de dia", "~/wallpapers/nightCity.jpg")
 #saveThemToJson(theme)
 #createTheme()
 
+
+def printHelp():
+    print("Theme Manager - Help")
+    print("=" * 40)
+    print("Usage: python script.py [FLAG] [ARGUMENTS]")
+    print()
+    print("Available Flags:")
+    print()
+    print(" -help          Show this help message")
+    print(" -use           Detect and apply the current theme (useful for i3)")
+    print(" -new           Create a new theme")
+    print(" -show          List all themes and show which one is active")
+    print(" -set <title>   Set a specific theme as active")
+    print()
+    print("Examples:")
+    print(" python script.py -help")
+    print(" python script.py -use")
+    print(" python script.py -show")
+    print(" python script.py -set \"My Dark Theme\"")
+    print()
+
 flag = None
 if len(sys.argv) > 1:
     flag = sys.argv[1]
 else:
-    print("no arguments was passed use -help for help")
+    print("No arguments were passed.")
+    print("Use -help for help.")
+    sys.exit(1)
 
 if flag == "-use":
     #this way I can in i3 just use end will find what is the corrent theme
-    getCurrentWallpaper()
+    allThemes = getAllThemeFiles()
+    getCurrentWallpaper(allThemes)
+
 elif flag == "-new":
     createTheme()
+
+elif flag == "-show":
+    allThemes = getAllThemeFiles()
+    for t in allThemes:
+        print(f"{t["title"]} is active: {t["IsActive"]}")
+
+elif flag == "-set":
+    allThemes = getAllThemeFiles()
+    title = sys.argv[2]
+    for t in allThemes:
+        if t["IsActive"]:
+            tm = Theme(t["title"], t["imagePath"])
+            tm.active = False
+            saveThemToJson(tm)
+        if t["title"] == title:
+            tm = Theme(t["title"], t["imagePath"])   
+            applyWallpaper(tm)
+
+elif flag == "-help":
+    printHelp()
