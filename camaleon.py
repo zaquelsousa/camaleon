@@ -1,5 +1,6 @@
 import os
 import json
+from os.path import exists
 import sys
 
 class Theme:
@@ -15,8 +16,24 @@ class Theme:
             "IsActive": self.active
         }
 
+#TODO create dir for store the themes
+def createConfigDir():
+    #path = "~/.config/camaleon"
+    path = os.path.expanduser("~/.config/camaleon/themes")
+    print(path)
+    i = os.path.exists(path)
+    if not i:
+        #print("nao existe lol")
+        os.makedirs(path)
+        print(f"config created at: {path}")
+    else:
+        print(f"config already exists: {path}")
+    #print(i)
+
 def saveThemToJson(theme):
-    filename = theme.title.replace(" ", "") + ".json"
+    themeName = theme.title.replace(" ", "") + ".json"
+    filename = os.path.expanduser(f"~/.config/camaleon/themes/{themeName}")
+
     #print(filename)
     with open(filename, "w", encoding="utf-8") as f:
         json.dump(theme.toDict(), f, indent=4, ensure_ascii=False)
@@ -25,7 +42,21 @@ def saveThemToJson(theme):
 #TODO writes a func for updade data
 
 def applyWallpaper(theme):
-    print(f"theme is now: {theme.title}")
+    current = os.path.expanduser("~/.config/camaleon/currentTheme.json")
+    currentThemePath = theme.title.replace(" ", "") + ".json"
+
+    c = {
+        "currentIS": currentThemePath
+    }
+    if not os.path.exists(current):
+        with open(current, "w", encoding="utf-8") as f:
+            json.dump(c, f, indent=4, ensure_ascii=False)
+    else:
+        #se ja existe so abre a atualiza
+        with open(current, "w", encoding="utf-8") as f:
+            json.dump(c, f, indent=4, ensure_ascii=False)
+
+    print(f"current theme is now: {theme.title}")
     theme.active = True
     saveThemToJson(theme)
     os.system(f"feh --bg-fill {theme.imagePath}")
@@ -62,12 +93,21 @@ def getAllThemeFiles():
     return jsonFiles
 
 
-def getCurrentWallpaper(allThemes):
-    for file in allThemes:
-        if file["IsActive"]:
-            #print(file)
-            t = Theme(file["title"], file["imagePath"])
-            applyWallpaper(t)
+def getCurrentWallpaper():
+    current = os.path.expanduser("~/.config/camaleon/currentTheme.json")
+    with open(current, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    #print("currentTheme")
+    currentTheme = data["currentIS"]
+    #print(currentTheme)
+    path = f"themes/{currentTheme}"
+    completePath = os.path.expanduser(f"~/.config/camaleon/{path}")
+    with open(completePath, "r", encoding="utf=8") as f:
+        data = json.load(f)
+
+    t = Theme(data["title"], data["imagePath"])
+    applyWallpaper(t)
 
 
 #theme = Theme("Night city de dia", "~/wallpapers/nightCity.jpg")
@@ -95,6 +135,9 @@ def printHelp():
     print(" python script.py -set \"My Dark Theme\"")
     print()
 
+
+
+createConfigDir()
 flag = None
 if len(sys.argv) > 1:
     flag = sys.argv[1]
@@ -105,17 +148,19 @@ else:
 
 if flag == "-use":
     #this way I can in i3 just use end will find what is the corrent theme
-    allThemes = getAllThemeFiles()
-    getCurrentWallpaper(allThemes)
+    #allThemes = getAllThemeFiles()
+    getCurrentWallpaper()
 
 elif flag == "-new":
     createTheme()
 
+#TODO fix this shit
 elif flag == "-show":
     allThemes = getAllThemeFiles()
     for t in allThemes:
         print(f"{t["title"]} is active: {t["IsActive"]}")
 
+#TODO fix this shit
 elif flag == "-set":
     allThemes = getAllThemeFiles()
     title = sys.argv[2]
