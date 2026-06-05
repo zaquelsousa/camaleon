@@ -78,12 +78,12 @@ def createTheme():
 
 
 def getAllThemeFiles():
-    pasta = "."
+    pathThemes = os.path.expanduser("~/.config/camaleon/themes/")
     jsonFiles = []
 
-    for file in os.listdir(pasta):
+    for file in os.listdir(pathThemes):
         if file.endswith(".json"):
-            filePath = os.path.join(pasta, file)
+            filePath = os.path.join(pathThemes, file)
             #print(file)
             
             with open(filePath, "r", encoding="utf-8") as f:
@@ -126,7 +126,7 @@ def printHelp():
     print(" -use           Detect and apply the current theme (useful for i3)")
     print(" -new           Create a new theme")
     print(" -show          List all themes and show which one is active")
-    print(" -set <title>   Set a specific theme as active")
+    print(" -set 'title'   Set a specific theme as active, need to be passed as a string")
     print()
     print("Examples:")
     print(" python script.py -help")
